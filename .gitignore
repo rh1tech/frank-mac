@@ -1,0 +1,13 @@
+build*/
+release/
+.DS_Store
+__pycache__/
+# the bench's scripts, disk images and captures stay local
+bench/
+# AI-tool files stay local
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.cursor/
+.mcp.json
