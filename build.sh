@@ -1,6 +1,6 @@
 #!/bin/bash
 # frank-mac — build for one board: ./build.sh [BOARD] [-hid] [-pio] [-clean]
-#   BOARD: M2 (default), NA NB OL FN FZ AF PC M1 DV Z0, or HOST (the desktop build, SDL2)
+#   BOARD: M2 (default), NA NB OL FN FZ AF OP M1 DV Z0, or HOST (the desktop build, SDL2)
 #   -hid:  the release image: the native USB port is the keyboard/mouse host
 #          (no console); without it the dev image: the USB CDC console
 #   -pio:  HDMI by PIO (frank-sdk's hdmi_pio, as frank-neogeo) in place of the HSTX

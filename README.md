@@ -18,7 +18,7 @@ contributors; the board code is [frank-sdk](https://github.com/rh1tech/frank-sdk
 | FRANK Nano | `fn_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI | PIO-USB | built, not run |
 | FRANK Z0 | `fz_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI, TLV320 codec, or a PCM5122 HAT | PIO-USB | built, not run |
 | Adafruit Fruit Jam | `af_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI, TLV320 codec | PIO-USB (the USB-A socket) | built, not run |
-| Olimex PICO-PC, Pico 2 | `pc_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI, PWM | native port | built, not run |
+| Olimex PICO-PC, Pico 2 | `op_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI, PWM | native port | built, not run |
 | Murmulator 1, Pico 2 | `m1_frank-mac_A_BB.uf2` | HDMI (PIO), 640x480 | HDMI, TDA1387 I2S DAC, PWM | native port | built, not run |
 | Pimoroni Pico DV Demo Base, Pico Plus 2 | `dv_frank-mac_A_BB.uf2` | HDMI (PIO), 640x480 | HDMI, PCM5100A I2S DAC | native port | built, not run |
 
@@ -45,7 +45,7 @@ desktop.
 | | |
 |---|---|
 | CPU | RP2350 at 504 MHz (1.65 V), both cores: core 0 the Mac, core 1 the picture |
-| Memory | 520 KB SRAM (the running machine's 68k core and the Mac's screen), 8 MB PSRAM (the Mac's RAM, the disk cache), 16 MB flash; PSRAM and flash at 126 MHz by default (F12, Clocks) |
+| Memory | 520 KB SRAM (the running machine's 68k core and the Mac's screen), 8 MB PSRAM (the Mac's RAM, the disk cache), 16 MB flash; PSRAM at the board's own speed (168 MHz on the M2), flash at 126 MHz by default (F12, Clocks) |
 | Video | HDMI: 640x480@60, 800x600@72, 1024x768@49 (HSTX); 640x480@60 (PIO); plain DVI by default, HDMI with its sound when the sound goes there |
 | Sound | the Mac's 22254.5 Hz, resampled to 44.1 kHz: HDMI, the board's I2S DAC or codec, or PWM |
 | Input | USB keyboard and mouse (a hub works); a PS/2 keyboard on the boards with the port |
@@ -82,11 +82,11 @@ real machine:
 
 | | |
 |---|---|
-| Plus, SE, Classic (68000, 7.8 MHz) | 9.2x |
-| Macintosh II (68020, 16 MHz), 256 colours | 2.9x |
-| at 1x | the 68000 Macs use under half of the CPU, the II three quarters |
+| Plus, SE, Classic (68000, 7.8 MHz) | 12x |
+| Macintosh II (68020, 16 MHz), 256 colours | 3.3x to 4x |
+| at 1x | the 68000 Macs use a small part of the CPU, the II under a third |
 
-Speedometer 3.23 on the Macintosh II rates it 21 (a Mac Classic is 1). Above
+Speedometer 3.23 on the Macintosh II rates it 23 (a Mac Classic is 1). Above
 1x the Mac's clock and sound keep real time; only its processor runs faster.
 The default is 8x, as in Mini vMac.
 
@@ -138,8 +138,8 @@ layout, Alt as Command and Win as Option, or the Mac layout), Mouse (its
 speed, inverted axes), Screen (the 512x342 screens doubled or 1:1), Clocks,
 Disks, About. They are kept in `/mac/frank-mac.cfg`.
 
-**Clocks**: the CPU (252, 378 or 504 MHz), the PSRAM's and the flash's
-(66 to 126 MHz, the PSRAM up to the board's tuned top), 504 / 126 / 126 by
+**Clocks**: the CPU (378 or 504 MHz), the PSRAM's and the flash's
+(66 to 126 MHz, the PSRAM up to the board's tuned top), 504 / the board's own / 126 by
 default, from the next start ("Restart with These"). The image starts at
 504 / 66 / 66 and takes them once the settings are read; a start that hangs
 with them, or whose PSRAM fails a test, comes back at the defaults.
@@ -151,7 +151,7 @@ HDMI the picture is HDMI, with the sound in it.
 
 **Del held at power-on** brings plain DVI back and every setting to its
 default (the sound on the board's output, the speed, the volume, the
-keyboard, the mouse, the screen, the clocks 504 / 126 / 126 from the next
+keyboard, the mouse, the screen, the default clocks from the next
 start), saved; the machine and its disks stay.
 
 **Disks (F11)**: the card's `/mac/disks`, as the Mac's file dialog shows it.
@@ -168,7 +168,7 @@ git clone --recursive https://github.com/rh1tech/frank-mac
 ./build.sh M2 -hid     # the image to use: build-m2-hid/m2_frank-mac-hid.uf2
 ./build.sh M2          # the bench image: the USB console in place of the keyboard
 ./build.sh M2 -pio     # PIO HDMI on an HSTX board
-./build.sh FN -hid     # any board: M2 NA NB OL FN FZ AF PC M1 DV Z0
+./build.sh FN -hid     # any board: M2 NA NB OL FN FZ AF OP M1 DV Z0
 ./build.sh HOST        # the same machines in an SDL2 window on the desktop
 ./release.sh [A.BB]    # the release images of every board in release/
 ```

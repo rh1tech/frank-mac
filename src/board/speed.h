@@ -4,7 +4,7 @@
  * and frank-genesis's speed.c).
  *
  * The image starts every board at 504 / 66 / 66 MHz, the safe memory clocks
- * (CMakeLists.txt); the settings' default is 504 / 126 / 126. speed_apply(),
+ * (CMakeLists.txt); the settings' default is 504 / the board's own / 126. speed_apply(),
  * once the settings are read and before the video, the sound and core 1,
  * moves to the chosen clocks and tests the PSRAM. A failed test goes back to
  * the defaults; so does the next start after one that never got to
@@ -22,11 +22,11 @@
 #include <stdint.h>
 
 /* the steps offered (settings.cpu, .psram, .flash index them) */
-#define CPU_STEPS 3     /* 252 378 504 */
+#define CPU_STEPS 2     /* 378 504 */
 #define PSRAM_STEPS 5   /* 66 84 100 126 168 */
 #define FLASH_STEPS 4   /* 66 84 100 126 */
-#define CPU_DEFAULT 2   /* 504 MHz */
-#define PSRAM_DEFAULT 3 /* 126 MHz */
+#define CPU_DEFAULT 1   /* 504 MHz */
+#define PSRAM_DEFAULT speed_psram_default() /* what the board is tuned for, or 126 MHz */
 #define FLASH_DEFAULT 3 /* 126 MHz */
 extern const uint16_t speed_cpu_mhz[CPU_STEPS], speed_psram_mhz[PSRAM_STEPS], speed_flash_mhz[FLASH_STEPS];
 extern const char *const speed_cpu_names[CPU_STEPS], *const speed_psram_names[PSRAM_STEPS],
@@ -40,4 +40,5 @@ void speed_boot_done(void);
 void speed_text(char *out, size_t n);
 /* the memory clock steps the board can take (the settings' choices) */
 int speed_psram_steps(void);
+int speed_psram_default(void);
 int speed_flash_steps(void);

@@ -27,10 +27,10 @@
 
 #define TEST_BYTES (256u * 1024u)
 
-const uint16_t speed_cpu_mhz[CPU_STEPS] = {252, 378, 504};
+const uint16_t speed_cpu_mhz[CPU_STEPS] = {378, 504};
 const uint16_t speed_psram_mhz[PSRAM_STEPS] = {66, 84, 100, 126, 168};
 const uint16_t speed_flash_mhz[FLASH_STEPS] = {66, 84, 100, 126};
-const char *const speed_cpu_names[CPU_STEPS] = {"252 MHz", "378 MHz", "504 MHz"};
+const char *const speed_cpu_names[CPU_STEPS] = {"378 MHz", "504 MHz"};
 const char *const speed_psram_names[PSRAM_STEPS] = {"66 MHz", "84 MHz", "100 MHz", "126 MHz", "168 MHz"};
 const char *const speed_flash_names[FLASH_STEPS] = {"66 MHz", "84 MHz", "100 MHz", "126 MHz"};
 
@@ -67,7 +67,7 @@ static void set_clocks(unsigned cpu, unsigned psram, unsigned flash) {
 #endif
     xip_cache_clean_all();   /* nothing written back to the PSRAM at the new timing but new data */
     if (cpu != clock_get_hz(clk_sys) / 1000000u) {
-        const unsigned vreg = cpu >= 504 ? VREG_VOLTAGE_1_65 : cpu >= 378 ? VREG_VOLTAGE_1_50 : VREG_VOLTAGE_1_10;
+        const unsigned vreg = cpu >= 504 ? VREG_VOLTAGE_1_65 : VREG_VOLTAGE_1_50;
         if (!frank_clocks_apply(cpu, vreg, flash, rx)) printf("clocks: %u MHz cannot be made\n", cpu);
         frank_console_reclock();
     } else {
@@ -134,5 +134,12 @@ int speed_flash_steps(void) {
     return steps_to(speed_flash_mhz, FLASH_STEPS, FRANK_BOARD_FLASH_MHZ);
 #else
     return 1;
+#endif
+}
+int speed_psram_default(void) {
+#ifdef FRANK_BOARD_PSRAM_MHZ
+    return speed_psram_steps() - 1;
+#else
+    return 3;
 #endif
 }

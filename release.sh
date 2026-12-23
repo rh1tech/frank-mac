@@ -3,7 +3,7 @@
 # Output, release/<board>_frank-mac_<A_BB>.uf2 for every board with HDMI and
 # PSRAM: M2 (FRANK M2 / Murmulator 2.0), NA and NB (FRANK Next rev A and B),
 # OL (Olimex RP2350pc), FN (FRANK Nano), FZ (FRANK Z0), AF (Adafruit Fruit
-# Jam), PC (Olimex PICO-PC with a Pico 2), M1 (Murmulator 1 with a Pico 2)
+# Jam), OP (Olimex PICO-PC with a Pico 2), M1 (Murmulator 1 with a Pico 2)
 # and DV (Pimoroni Pico DV Demo Base with a Pico Plus 2; M1 and DV: PIO
 # HDMI), and m2_frank-mac-pio_<A_BB>.uf2 (the M2 with PIO HDMI). The USB host
 # images: the keyboard and mouse on the native port, or on PIO-USB where the
@@ -21,5 +21,5 @@ rel() {   # rel BOARD [-pio]
     cp "build-$l${2:+-pio}-hid/${l}_frank-mac${2:+-pio}-hid.uf2" "release/${l}_frank-mac${2:+-pio}_$V.uf2"
     echo "release/${l}_frank-mac${2:+-pio}_$V.uf2"
 }
-for b in M2 NA NB OL FN FZ AF PC M1 DV; do rel $b; done
+for b in M2 NA NB OL FN FZ AF OP M1 DV; do rel $b; done
 rel M2 -pio

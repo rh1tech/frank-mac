@@ -564,7 +564,7 @@ static int make_items(int cat, item_t *it) {
     }
     case C_CLOCKS:
         ADD("CPU:", UID_CHOICE, choice_name(A_CPU), A_CPU,
-            "The processor's clock, from the next start. Del held at power-on brings back 504 / 126 / 126.");
+            "The processor's clock, from the next start. Del held at power-on brings the default clocks back.");
         ADD("PSRAM:", UID_CHOICE, choice_name(A_PSRAM), A_PSRAM,
             "The Mac's memory (PSRAM) clock, from the next start. A start that hangs, or whose PSRAM fails "
             "its test, comes back at the defaults.");

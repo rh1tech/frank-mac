@@ -760,36 +760,56 @@ LOCALPROC BreakPointAction(void)
 
 #endif
 
-#if FRANK_DECODE_CACHE && Use68020
-LOCALVAR DecOpR FRANK_dcache[FRANK_DECODE_CACHE];
-LOCALVAR ui4b FRANK_dctag[FRANK_DECODE_CACHE];
+#if FRANK_DECODE_CACHE
+#include <stddef.h>
+/*
+	frank-mac: the decode table (512 KB) is in PSRAM; the opcodes in use
+	in a small table in SRAM: what the main loop wants of each, its
+	routine's address too.
+*/
+struct FRANK_DecR {	/* 16 bytes, in the order the main loop loads them */
+	ui5b tag;
+	DecOpYR y;
+	ui5b Cycles;
+	func_pointer_t d;
+};
+typedef struct FRANK_DecR FRANK_DecR;
+LOCALVAR FRANK_DecR FRANK_dcache[FRANK_DECODE_CACHE];
+/* where an opcode is: its high bits mixed in, or MOVE.W, MOVE.L, ADD and
+	CMP with the same operands would share one place (as the loop's own) */
+#define FRANK_DecodeAt(op) (((op) ^ ((op) >> 5)) & (FRANK_DECODE_CACHE - 1))
+
+LOCALPROC MayNotInline FRANK_DecodeMiss(FRANK_DecR *e, ui5r opcode)
+{
+	DecOpR *p = &V_regs.disp_table[opcode];
+	e->d = OpDispatch[p->x.MainClas];
+	e->y = p->y;
+	e->Cycles = p->x.Cycles;
+	e->tag = opcode;
+}
 #endif
 
 LOCALINLINEPROC DecodeNextInstruction(func_pointer_t *d, ui4rr *Cycles,
 	DecOpYR *y)
 {
+#if FRANK_DECODE_CACHE
+	ui5r opcode = nextiword();
+	FRANK_DecR *e = &FRANK_dcache[FRANK_DecodeAt(opcode)];
+
+	if (my_cond_rare(e->tag != opcode)) {
+		FRANK_DecodeMiss(e, opcode);
+	}
+	*Cycles = e->Cycles;
+	*y = e->y;
+	*d = e->d;
+#else
 	ui5r opcode;
 	DecOpR *p;
 	ui4rr MainClas;
 
 	opcode = nextiword();
 
-#if FRANK_DECODE_CACHE && Use68020
-	/*
-		frank-mac: the decode table (512 KB) is in PSRAM; the opcodes
-		in use, with their entries, in a small table in SRAM.
-	*/
-	{
-		ui5r i = opcode & (FRANK_DECODE_CACHE - 1);
-		p = &FRANK_dcache[i];
-		if (FRANK_dctag[i] != (ui4b)opcode) {
-			*p = V_regs.disp_table[opcode];
-			FRANK_dctag[i] = (ui4b)opcode;
-		}
-	}
-#else
 	p = &V_regs.disp_table[opcode];
-#endif
 
 #if WantCloserCyc
 	V_regs.CurDecOp = p;
@@ -801,6 +821,7 @@ LOCALINLINEPROC DecodeNextInstruction(func_pointer_t *d, ui4rr *Cycles,
 	DumpTable[MainClas] ++;
 #endif
 	*d = OpDispatch[MainClas];
+#endif
 }
 
 LOCALINLINEPROC UnDecodeNextInstruction(ui4rr Cycles)
@@ -820,6 +841,103 @@ LOCALINLINEPROC UnDecodeNextInstruction(ui4rr Cycles)
 #endif
 }
 
+#if FRANK_DECODE_CACHE && defined(__arm__) && HaveGlbReg
+/*
+	frank-mac: the main loop below, in assembly. r4 the registers, r5 the
+	program counter, r6 the cycles to go, r7 the end of the block the
+	program counter is in (CNFUIALL.h), r8 the decoded opcodes. An
+	instruction's routine returns to the fetch of the next one.
+*/
+LOCALPROC __attribute__((used)) FRANK_GoRecalc(void)
+{
+	Recalc_PC_Block();
+}
+
+LOCALPROC __attribute__((used)) FRANK_GoEnd(ui4rr Cycles)
+{
+	UnDecodeNextInstruction(Cycles);
+}
+
+LOCALPROC __attribute__((naked, noinline)) m68k_go_MaxCycles(void)
+{
+	__asm__ volatile (
+		"push {r8, lr}\n\t"
+		"ldr r8, =%c[cache]\n\t"
+		/* the first one always runs */
+		"ldrh r0, [r5], #2\n\t"
+		"rev16 r0, r0\n\t"
+		"cmp r5, r7\n\t"
+		"blo 1f\n\t"
+		"push {r0, r1}\n\t"
+		"bl %c[recalc]\n\t"
+		"pop {r0, r1}\n"
+	"1:\n\t"
+		"eor r1, r0, r0, lsr #5\n\t"
+		"ubfx r1, r1, #0, %[bits]\n\t"
+		"add r12, r8, r1, lsl #4\n\t"
+		"ldmia r12, {r1, r2, r3, r12}\n\t"
+		"cmp r1, r0\n\t"
+		"beq 2f\n\t"
+		"bl 7f\n"
+	"2:\n\t"
+		"subs r6, r6, r3\n\t"
+		"str r2, [r4, %[y]]\n\t"
+		"blx r12\n\t"
+		/* lr stays here: each routine comes back to the fetch */
+		".balign 4\n"
+	"3:\n\t"
+		"ldrh r0, [r5], #2\n\t"
+		"rev16 r0, r0\n\t"
+		"cmp r5, r7\n\t"
+		"bhs 5f\n"
+	"4:\n\t"
+		"eor r1, r0, r0, lsr #5\n\t"
+		"ubfx r1, r1, #0, %[bits]\n\t"
+		"add r12, r8, r1, lsl #4\n\t"
+		"ldmia r12, {r1, r2, r3, r12}\n\t"
+		"cmp r1, r0\n\t"
+		"bne 6f\n"
+	"8:\n\t"
+		"subs r6, r6, r3\n\t"
+		"ble 9f\n\t"
+		"str r2, [r4, %[y]]\n\t"
+		"adr lr, 3b + 1\n\t"
+		"bx r12\n"
+
+	"5:\n\t"
+		"push {r0, r1}\n\t"
+		"bl %c[recalc]\n\t"
+		"pop {r0, r1}\n\t"
+		"b 4b\n"
+	"6:\n\t"
+		"bl 7f\n\t"
+		"b 8b\n"
+	"7:\n\t"		/* r0 the opcode: its entry made and loaded */
+		"push {r0, lr}\n\t"
+		"mov r1, r0\n\t"
+		"eor r0, r0, r0, lsr #5\n\t"
+		"ubfx r0, r0, #0, %[bits]\n\t"
+		"add r0, r8, r0, lsl #4\n\t"
+		"push {r0, r1}\n\t"
+		"bl %c[miss]\n\t"
+		"pop {r0, r1}\n\t"
+		"ldmia r0, {r1, r2, r3, r12}\n\t"
+		"pop {r0, pc}\n"
+
+	"9:\n\t"		/* the time is up: the instruction not begun */
+		"add r6, r6, r3\n\t"
+		"mov r0, #0\n\t"
+		"pop {r8, lr}\n\t"
+		"b %c[end]\n\t"
+		".ltorg\n"
+		:
+		: [cache] "i" (FRANK_dcache), [recalc] "i" (FRANK_GoRecalc),
+		[miss] "i" (FRANK_DecodeMiss), [end] "i" (FRANK_GoEnd),
+		[y] "i" (offsetof(struct regstruct, CurDecOpY)),
+		[bits] "i" (__builtin_ctz(FRANK_DECODE_CACHE))
+	);
+}
+#else
 LOCALPROC m68k_go_MaxCycles(void)
 {
 	ui4rr Cycles;
@@ -865,6 +983,7 @@ LOCALPROC m68k_go_MaxCycles(void)
 
 	UnDecodeNextInstruction(Cycles);
 }
+#endif
 
 FORWARDFUNC ui5r my_reg_call get_byte_ext(CPTR addr);
 
@@ -919,6 +1038,22 @@ FORWARDFUNC ui5r my_reg_call get_long_misaligned_ext(CPTR addr);
 
 LOCALFUNC ui5r my_reg_call get_long_misaligned(CPTR addr)
 {
+#if LittleEndianUnaligned && defined(__arm__)	/* frank-mac: one access */
+	{
+		ui5r v = V_regs.MATCrdW.cmpvalu;
+		ui5r u = V_regs.MATCrdW.usemask;
+		CPTR a2 = addr + 2;
+
+		/* (an empty entry: a mask of 0 and a value nothing equals) */
+		if (my_cond_likely((addr & V_regs.MATCrdW.cmpmask) == v)
+			&& my_cond_likely((a2 & V_regs.MATCrdW.cmpmask) == v)
+			&& my_cond_likely(0 != (a2 & u)))
+		{
+			return do_get_mem_long((addr & u) + V_regs.MATCrdW.usebase);
+		}
+	}
+#endif
+	{
 	CPTR addr2 = addr + 2;
 	ui3p m = (addr & V_regs.MATCrdW.usemask) + V_regs.MATCrdW.usebase;
 	ui3p m2 = (addr2 & V_regs.MATCrdW.usemask) + V_regs.MATCrdW.usebase;
@@ -933,6 +1068,7 @@ LOCALFUNC ui5r my_reg_call get_long_misaligned(CPTR addr)
 		return ui5r_FromSLong(Data);
 	} else {
 		return get_long_misaligned_ext(addr);
+	}
 	}
 }
 
@@ -963,6 +1099,23 @@ FORWARDPROC my_reg_call put_long_misaligned_ext(CPTR addr, ui5r l);
 
 LOCALPROC my_reg_call put_long_misaligned(CPTR addr, ui5r l)
 {
+#if LittleEndianUnaligned && defined(__arm__)	/* frank-mac: one access */
+	{
+		ui5r v = V_regs.MATCwrW.cmpvalu;
+		ui5r u = V_regs.MATCwrW.usemask;
+		CPTR a2 = addr + 2;
+
+		/* (an empty entry: a mask of 0 and a value nothing equals) */
+		if (my_cond_likely((addr & V_regs.MATCwrW.cmpmask) == v)
+			&& my_cond_likely((a2 & V_regs.MATCwrW.cmpmask) == v)
+			&& my_cond_likely(0 != (a2 & u)))
+		{
+			do_put_mem_long((addr & u) + V_regs.MATCwrW.usebase, l);
+			return;
+		}
+	}
+#endif
+	{
 	CPTR addr2 = addr + 2;
 	ui3p m = (addr & V_regs.MATCwrW.usemask) + V_regs.MATCwrW.usebase;
 	ui3p m2 = (addr2 & V_regs.MATCwrW.usemask) + V_regs.MATCwrW.usebase;
@@ -973,6 +1126,7 @@ LOCALPROC my_reg_call put_long_misaligned(CPTR addr, ui5r l)
 		do_put_mem_word(m2, l);
 	} else {
 		put_long_misaligned_ext(addr, l);
+	}
 	}
 }
 
@@ -8949,13 +9103,17 @@ GLOBALPROC MINEM68K_Init(
 #endif
 
 	M68KITAB_setup(regs.disp_table);
-#if FRANK_DECODE_CACHE && Use68020
+#if FRANK_DECODE_CACHE
 	{
 		int i;
 
 		for (i = 0; i < FRANK_DECODE_CACHE; ++i) {
-			FRANK_dctag[i] = (ui4b)i;
-			FRANK_dcache[i] = regs.disp_table[i];
+			DecOpR *q = &regs.disp_table[i];
+			FRANK_DecR *e = &FRANK_dcache[FRANK_DecodeAt(i)];
+			e->d = OpDispatch[q->x.MainClas];
+			e->y = q->y;
+			e->Cycles = q->x.Cycles;
+			e->tag = i;
 		}
 	}
 #endif

@@ -52,10 +52,19 @@ typedef si5b si5r;
 #define HaveMySwapUi5r 1
 #define MySwapUi5r(x) __builtin_bswap32(x)
 #define my_cond_rare(x) __builtin_expect((x), 0)
+#define my_cond_likely(x) __builtin_expect(!!(x), 1)
 #define Have_ASR 1
 
+/* frank-mac: the 68k core's most used variables in registers of its own
+ * (MINEM68K.c saves them for the rest at Em_Enter and Em_Exit) */
+#if defined(__arm__)
+#define HaveGlbReg 1
+#define r_regs "r4"
+#define r_pc_p "r5"
+#define r_MaxCyclesToGo "r6"
+#define r_pc_pHi "r7"
+#endif
+
 /* frank-mac: decode entries cached in SRAM (MINEM68K.c), entries: a power of
- * two. Only the 68020 machines take it (+21% on the II, whose ROM is in
- * PSRAM); on the compact Macs, the ROM in SRAM, the XIP cache serves the
- * table well and the cache's test cost 12%. */
+ * two (16 bytes each). With the main loop in assembly every machine gains. */
 #define FRANK_DECODE_CACHE 2048
