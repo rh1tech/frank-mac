@@ -15,23 +15,63 @@
   "text": {
     "en": {
       "excerpt": "A Macintosh Plus, SE, Classic or Macintosh II.",
-      "summary": "A Macintosh Plus, SE, Classic or Macintosh II. Put the ROMs in /mac/roms and the disk images in /mac/disks."
+      "summary": "A Macintosh Plus, SE, Classic or Macintosh II. Put the ROMs in /mac/roms and the disk images in /mac/disks.",
+      "history": "Apple showed the first Macintosh in January 1984: a mouse, windows and icons for ordinary people. The Plus followed in 1986 and the colour Macintosh II in 1987.",
+      "highlights": [
+        "From the Macintosh 128K to the IIx, and from System 1.1 to 7.5.5.",
+        "256 colours on the Macintosh II.",
+        "Can run several times faster than the real machines.",
+        "Picture up to 1024×768, depending on the board.",
+        "USB keyboard and mouse."
+      ]
     },
     "ru": {
       "excerpt": "Macintosh Plus, SE, Classic или Macintosh II.",
-      "summary": "Macintosh Plus, SE, Classic или Macintosh II. ПЗУ кладут в /mac/roms, образы дисков — в /mac/disks."
+      "summary": "Macintosh Plus, SE, Classic или Macintosh II. ПЗУ кладут в /mac/roms, образы дисков — в /mac/disks.",
+      "history": "Первый Macintosh Apple показала в январе 1984 года: мышь, окна и значки — для обычных людей. В 1986-м вышел Plus, а в 1987-м — цветной Macintosh II.",
+      "highlights": [
+        "От Macintosh 128K до IIx и от System 1.1 до 7.5.5.",
+        "256 цветов на Macintosh II.",
+        "Может работать в несколько раз быстрее настоящих машин.",
+        "Картинка до 1024×768 — смотря какая плата.",
+        "Клавиатура и мышь USB."
+      ]
     },
     "uk": {
       "excerpt": "Macintosh Plus, SE, Classic або Macintosh II.",
-      "summary": "Macintosh Plus, SE, Classic або Macintosh II. ПЗП кладуть у /mac/roms, образи дисків — у /mac/disks."
+      "summary": "Macintosh Plus, SE, Classic або Macintosh II. ПЗП кладуть у /mac/roms, образи дисків — у /mac/disks.",
+      "history": "Перший Macintosh Apple показала в січні 1984 року: миша, вікна й значки — для звичайних людей. 1986-го вийшов Plus, а 1987-го — кольоровий Macintosh II.",
+      "highlights": [
+        "Від Macintosh 128K до IIx і від System 1.1 до 7.5.5.",
+        "256 кольорів на Macintosh II.",
+        "Може працювати в кілька разів швидше за справжні машини.",
+        "Зображення до 1024×768 — залежно від плати.",
+        "Клавіатура й миша USB."
+      ]
     },
     "be": {
       "excerpt": "Macintosh Plus, SE, Classic або Macintosh II.",
-      "summary": "Macintosh Plus, SE, Classic або Macintosh II. ПЗП кладуць у /mac/roms, вобразы дыскаў — у /mac/disks."
+      "summary": "Macintosh Plus, SE, Classic або Macintosh II. ПЗП кладуць у /mac/roms, вобразы дыскаў — у /mac/disks.",
+      "history": "Першы Macintosh Apple паказала ў студзені 1984 года: мыш, вокны і значкі — для звычайных людзей. У 1986-м выйшаў Plus, а ў 1987-м — каляровы Macintosh II.",
+      "highlights": [
+        "Ад Macintosh 128K да IIx і ад System 1.1 да 7.5.5.",
+        "256 колераў на Macintosh II.",
+        "Можа працаваць у некалькі разоў хутчэй за сапраўдныя машыны.",
+        "Выява да 1024×768 — у залежнасці ад платы.",
+        "Клавіятура і мыш USB."
+      ]
     },
     "de": {
       "excerpt": "Ein Macintosh Plus, SE, Classic oder Macintosh II.",
-      "summary": "Ein Macintosh Plus, SE, Classic oder Macintosh II. ROMs kommen nach /mac/roms, Disk-Images nach /mac/disks."
+      "summary": "Ein Macintosh Plus, SE, Classic oder Macintosh II. ROMs kommen nach /mac/roms, Disk-Images nach /mac/disks.",
+      "history": "Apple stellte den ersten Macintosh im Januar 1984 vor: Maus, Fenster und Symbole für jedermann. 1986 folgte der Plus, 1987 der farbige Macintosh II.",
+      "highlights": [
+        "Vom Macintosh 128K bis zum IIx, von System 1.1 bis 7.5.5.",
+        "256 Farben auf dem Macintosh II.",
+        "Kann um ein Mehrfaches schneller laufen als die echten Geräte.",
+        "Bild bis 1024×768, je nach Platine.",
+        "Tastatur und Maus über USB."
+      ]
     }
   },
   "screenshots": [
