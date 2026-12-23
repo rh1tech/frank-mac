@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rh1tech/frank-firmware/main/schema/firmware.schema.json",
+  "schema": 1,
+  "slug": "frank-mac",
+  "name": "frank-mac",
+  "category": "computer",
+  "authors": [
+    "Mikhail Matveev"
+  ],
+  "psram": "optional",
+  "audio": [
+    "I2S",
+    "PWM"
+  ],
+  "text": {
+    "en": {
+      "excerpt": "A Macintosh Plus, SE, Classic or Macintosh II.",
+      "summary": "A Macintosh Plus, SE, Classic or Macintosh II. Put the ROMs in /mac/roms and the disk images in /mac/disks."
+    },
+    "ru": {
+      "excerpt": "Macintosh Plus, SE, Classic или Macintosh II.",
+      "summary": "Macintosh Plus, SE, Classic или Macintosh II. ПЗУ кладут в /mac/roms, образы дисков — в /mac/disks."
+    },
+    "uk": {
+      "excerpt": "Macintosh Plus, SE, Classic або Macintosh II.",
+      "summary": "Macintosh Plus, SE, Classic або Macintosh II. ПЗП кладуть у /mac/roms, образи дисків — у /mac/disks."
+    },
+    "be": {
+      "excerpt": "Macintosh Plus, SE, Classic або Macintosh II.",
+      "summary": "Macintosh Plus, SE, Classic або Macintosh II. ПЗП кладуць у /mac/roms, вобразы дыскаў — у /mac/disks."
+    },
+    "de": {
+      "excerpt": "Ein Macintosh Plus, SE, Classic oder Macintosh II.",
+      "summary": "Ein Macintosh Plus, SE, Classic oder Macintosh II. ROMs kommen nach /mac/roms, Disk-Images nach /mac/disks."
+    }
+  },
+  "screenshots": [
+    "screens/welcome.png",
+    "screens/plus.png",
+    "screens/macii.png",
+    "screens/machines.png"
+  ],
+  "entries": [
+    {
+      "id": "mac",
+      "title": "Macintosh",
+      "description": "The Macintosh Plus, SE, Classic and II family. ROMs go in /mac/roms, disk images in /mac/disks.",
+      "controls": "USB or PS/2 keyboard and mouse. F12: settings.",
+      "cover": "cover.png",
+      "coverCredit": {
+        "source": "`frank-mac/screenshots/macii.png`",
+        "author": "Mikhail Matveev",
+        "licence": "the picture in it: the game's or system's owners, used for identification",
+        "notes": "the firmware's own screen; screenshot mode"
+      }
+    }
+  ]
+}
