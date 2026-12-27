@@ -7,8 +7,7 @@
 # and DV (Pimoroni Pico DV Demo Base with a Pico Plus 2; M1 and DV: PIO
 # HDMI), and m2_frank-mac-pio_<A_BB>.uf2 (the M2 with PIO HDMI). The USB host
 # images: the keyboard and mouse on the native port, or on PIO-USB where the
-# native port is a device (FN, FZ, AF); no console. Z0 (Waveshare
-# RP2350-PiZero) builds (./build.sh Z0 -hid) but is not released yet.
+# native port is a device (FN, FZ, AF), or on both (Z0); no console.
 # SPDX-License-Identifier: GPL-2.0-only
 set -e
 cd "$(dirname "$0")"
@@ -21,5 +20,5 @@ rel() {   # rel BOARD [-pio]
     cp "build-$l${2:+-pio}-hid/${l}_frank-mac${2:+-pio}-hid.uf2" "release/${l}_frank-mac${2:+-pio}_$V.uf2"
     echo "release/${l}_frank-mac${2:+-pio}_$V.uf2"
 }
-for b in M2 NA NB OL FN FZ AF OP M1 DV; do rel $b; done
+for b in M2 NA NB OL FN FZ AF OP M1 DV Z0; do rel $b; done
 rel M2 -pio

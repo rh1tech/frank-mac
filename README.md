@@ -23,13 +23,12 @@ contributors; the board code is [frank-sdk](https://github.com/rh1tech/frank-sdk
 | FRANK Z0 | `fz_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI, TLV320 codec, or a PCM5122 HAT | PIO-USB | built, not run |
 | Adafruit Fruit Jam | `af_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI, TLV320 codec | PIO-USB (the USB-A socket) | built, not run |
 | Olimex PICO-PC, Pico 2 | `op_frank-mac_A_BB.uf2` | HDMI (HSTX) | HDMI, PWM | native port | built, not run |
+| Waveshare RP2350-PiZero | `z0_frank-mac_A_BB.uf2` | HDMI (PIO), 640x480 | HDMI, an I2S module, or a PCM5122 HAT | both ports (native and PIO-USB) | yes |
 | Murmulator 1, Pico 2 | `m1_frank-mac_A_BB.uf2` | HDMI (PIO), 640x480 | HDMI, TDA1387 I2S DAC, PWM | native port | built, not run |
 | Pimoroni Pico DV Demo Base, Pico Plus 2 | `dv_frank-mac_A_BB.uf2` | HDMI (PIO), 640x480 | HDMI, PCM5100A I2S DAC | native port | built, not run |
 
 Every board needs 8 MB of PSRAM (the Mac's RAM): a Pico 2 needs a PSRAM chip
-on the board's pads or a Pico Plus 2 in the socket. The Waveshare
-RP2350-PiZero (`./build.sh Z0 -hid`: PIO HDMI, both USB sockets hosts) runs
-and is not released yet. On PIO HDMI the picture is 640x480: the 800x600 and
+on the board's pads or a Pico Plus 2 in the socket. On PIO HDMI the picture is 640x480: the 800x600 and
 1024x768 Macs are left out there (the machine list shows why).
 
 ![Welcome screen](screenshots/welcome.png)
