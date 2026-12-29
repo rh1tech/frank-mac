@@ -430,6 +430,10 @@ bool display_overlay(bool on) {
     if (on && !ovl_bits) {
         if (!ovl_back) ovl_back = frank_psram_malloc(OVL_BPR * OVL_MAX_H);
         uint8_t *b = frank_sram_malloc(OVL_BPR * OVL_MAX_H);
+#if MAC_VIDEO_PIO
+        /* (beside a 640x480 screen in colours no SRAM is left for it: a row of it from the PSRAM is 5 us of a line's 31) */
+        if (!b) b = frank_psram_malloc(OVL_BPR * OVL_MAX_H);
+#endif
         if (!b || !ovl_back) {
             free(b);
             return false;   /* no memory: no menus' picture (the menu still works) */

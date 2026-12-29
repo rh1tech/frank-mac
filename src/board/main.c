@@ -41,7 +41,9 @@ void *mh_alloc_big(size_t n) {
 }
 
 void *mh_alloc_fast(size_t n, size_t reserve) {
-    if (frank_sram_free() < n + reserve + 16 * 1024) return NULL;
+    /* what must be there (the screen: no reserve asked for) leaves 3 KB, for the card's file names: the 640x480 colour
+     * screen is 300 KB of the 322 to 327 that the PIO HDMI boards have */
+    if (frank_sram_free() < n + (reserve ? reserve + 16 * 1024 : 3 * 1024)) return NULL;
     void *p = frank_sram_malloc(n);
     if (p) memset(p, 0, n);
     mh_log("fast: %u bytes at %p (%u left)", (unsigned)n, p, (unsigned)frank_sram_free());
@@ -480,8 +482,18 @@ int main(void) {
     frank_crumb(CRUMB_RUN, 0);
     m->run();
 
-    /* the Mac was switched off (or could not start) */
     disk_service(true);
+    if (!mh_stat_ticks) {   /* it could not start: another one, or the board would come back to the same message */
+        mh_log("machine %s did not start: SRAM free %u, PSRAM free %u", m->id, (unsigned)frank_sram_free(), (unsigned)frank_psram_free());
+        const mh_machine_t *o = ui_pick_machine("That one does not start on this board. Choose:");
+        if (o) {
+            snprintf(settings.machine, sizeof settings.machine, "%s", o->id);
+            memset(settings.disks, 0, sizeof settings.disks);   /* (its own start-up disks) */
+            settings_save();
+        }
+        frank_reboot_clean(false);
+    }
+    /* the Mac was switched off */
     ui_message("Switched off", "The Macintosh was switched off. Enter restarts it.");
     frank_reboot_clean(false);
 }

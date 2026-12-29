@@ -157,6 +157,14 @@ default (the sound on the board's output, the speed, the volume, the
 keyboard, the mouse, the screen, the default clocks from the next
 start), saved; the machine and its disks stay.
 
+**A machine that cannot start** on the board (not enough memory for its
+screen) opens the list of machines after the message, to choose another.
+
+**Zap PRAM and Restart** clears the Mac's own parameter RAM, as
+Cmd-Option-P-R does on a real one: the start-up disk, the sound's volume,
+the desktop's pattern, the mouse and keyboard speeds set in the Mac's
+control panels. frank-mac's settings and the disks stay.
+
 **Disks (F11)**: the card's `/mac/disks`, as the Mac's file dialog shows it.
 Enter (or a double click) inserts a disk into the running Mac, Space marks it
 to be inserted at power-on, Backspace goes up a folder.
